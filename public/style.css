@@ -1,0 +1,84 @@
+body {
+  background-color: #ffffff;
+  color: #2e7d32;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+
+
+h2 {
+  font-size: 32px;
+  margin-top: 50px;
+}
+
+form {
+  margin-top: 40px;
+}
+
+input[type="file"] {
+  font-size: 18px;
+  padding: 10px;
+  border: 2px solid #2e7d32;
+  border-radius: 6px;
+  background-color: #f8fff8;
+  color: #2e7d32;
+  cursor: pointer;
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 20px;
+  background-color: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #388e3c;
+}
+
+a {
+  color: #2e7d32;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+embed {
+  border: 3px solid #2e7d32;
+  border-radius: 10px;
+}
+
+.sidebar {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 25%;
+  height: 100%;
+  background: #f7f7f7;
+  overflow-y: auto;
+  border-left: 2px solid #2e7d32;
+  padding: 10px;
+}
+.result {
+  background: #fff;
+  margin: 6px 0;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+.result:hover {
+  background: #e8f5e9;
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>View Processed PDF Text</title>
+  <link rel="stylesheet" href="viewstyle.css">
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #fdfdfd;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: row;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 340px;
+      padding: 15px;
+      background: #f3f3f3;
+      border-left: 1px solid #ddd;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-buttons {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 10px;
+    }
+
+    .tab-buttons button {
+      flex: 1;
+      margin: 0 4px;
+      padding: 8px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .tab-buttons button.active {
+      background: #007bff;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+      flex: 1;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .sidebar a { text-decoration: none; color: #333; }
+    .sidebar a:hover { text-decoration: underline; }
+
+    #pdf-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #fafafa;
+    }
+
+    .page {
+      background: white;
+      box-shadow: 0 0 5px rgba(0,0,0,0.15);
+      padding: 30px 40px;
+      margin: 0 auto 30px auto;
+      width: 800px;
+      border-radius: 6px;
+      position: relative;
+    }
+
+    .sentence { display: inline; background: none; margin-right: 3px; padding: 0 1px; border-radius: 3px; }
+    .highlight-yellow { background-color: #fff59d; }
+    .highlight-orange { background-color: #ffcc80; }
+    .highlight-green { background-color: #a5d6a7; }
+
+    .sentence[data-break="true"]::after { content: "\A"; white-space: pre; }
+
+    #searchBox, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      width: 100%;
+      padding: 8px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    button:hover { background: #0069d9; }
+
+    #results { margin-top: 15px; }
+    #counts { margin-top: 10px; font-size: 14px; }
+
+    #summaryResult {
+      white-space: pre-wrap;
+      background: #fff;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      min-height: 100px;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .summary-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .summary-actions button {
+      width: 48%;
+      background: #28a745;
+    }
+
+    .summary-actions button:hover {
+      background: #218838;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #999; }
+  </style>
+</head>
+<body>
+
+<div id="pdf-container">Loading processed text...</div>
+
+<div class="sidebar">
+  <div class="nav"><a href="/">← Upload another PDF</a></div>
+
+  <!-- Tab Switcher -->
+  <div class="tab-buttons">
+    <button id="tabSearchBtn" class="active" onclick="switchTab('search')">Search</button>
+    <button id="tabSummarizeBtn" onclick="switchTab('summarize')">Summarize</button>
+  </div>
+
+  <!-- SEARCH TAB -->
+  <div id="tabSearch" class="tab-content active">
+    <input type="text" id="searchBox" placeholder=" Search in PDF...">
+    <button onclick="performSearch()">Search</button>
+    <div id="results"></div>
+    <div id="counts"></div>
+  </div>
+
+  <!-- SUMMARIZE TAB -->
+  <div id="tabSummarize" class="tab-content">
+    <label for="langSelect">Language:</label>
+    <select id="langSelect">
+      <option>English</option>
+      <option>Arabic</option>
+      <option>French</option>
+      <option>Spanish</option>
+      <option>German</option>
+      <option>Italian</option>
+      <option>Russian</option>
+      <option>Japanese</option>
+      <option>Korean</option>
+      <option>Polish</option>
+      <option>Portuguese</option>
+    </select>
+
+    <label for="formatSelect">Format:</label>
+    <select id="formatSelect">
+      <option value="paragraph">Paragraph</option>
+      <option value="points">Points</option>
+    </select>
+
+    <button onclick="generateSummary()"> Generate Summary</button>
+
+    <div id="summaryResult">No summary yet.</div>
+
+    <div class="summary-actions">
+      <button onclick="copySummary()"> Copy</button>
+      <button onclick="saveSummary()"> Save as TXT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let textLayer = null;
+
+async function loadPDFText() {
+  try {
+    const response = await fetch('/api/pdftext');
+    if (!response.ok) throw new Error('PDF text not found');
+    const data = await response.json();
+
+    if (!data.sentences || data.sentences.length === 0)
+      throw new Error('PDF text not found');
+
+    const container = document.getElementById('pdf-container');
+    container.innerHTML = '';
+
+    const pageDiv = document.createElement('div');
+    pageDiv.className = 'page';
+    pageDiv.innerHTML = data.sentences.map(s =>
+      `<span class="sentence" data-id="${s.id}">${s.text}</span> `
+    ).join('');
+
+    pageDiv.querySelectorAll('.sentence').forEach(span => {
+      const txt = span.textContent.trim();
+      if (/[.!?]$/.test(txt)) span.dataset.break = "true";
+    });
+
+    container.appendChild(pageDiv);
+    textLayer = container;
+  } catch (err) {
+    console.error(err);
+    document.getElementById('pdf-container').innerText = '❌ Failed to load processed text.';
+  }
+}
+
+async function performSearch() {
+  const inputQuery = document.getElementById('searchBox').value.trim();
+  if (!inputQuery) return alert("Please enter a search term.");
+
+  const res = await fetch('/api/search', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ query: inputQuery })
+  });
+  const results = await res.json();
+
+  const resultsContainer = document.getElementById('results');
+  const counts = document.getElementById('counts');
+  resultsContainer.innerHTML = '';
+  counts.innerHTML = '';
+
+  if (textLayer) {
+    textLayer.querySelectorAll('.highlight-yellow, .highlight-orange, .highlight-green')
+      .forEach(span => span.classList.remove('highlight-yellow', 'highlight-orange', 'highlight-green'));
+  }
+
+  let semanticCount = 0;
+  results.forEach(item => {
+    const span = textLayer.querySelector(`.sentence[data-id='${item.id}']`);
+    if (span) {
+      span.classList.add('highlight-yellow');
+      semanticCount++;
+    }
+
+    const link = document.createElement('a');
+    link.href = "#";
+    link.textContent = `(${item.similarity}%) – ${span ? span.textContent.slice(0, 80) + "..." : "Sentence not found"}`;
+    link.onclick = (e) => {
+      e.preventDefault();
+      textLayer.querySelectorAll('.highlight-orange').forEach(s => s.classList.remove('highlight-orange'));
+      const target = textLayer.querySelector(`.sentence[data-id='${item.id}']`);
+      if (target) {
+        target.classList.add('highlight-orange');
+        target.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    };
+    resultsContainer.appendChild(link);
+  });
+
+  let exactCount = 0;
+  if (inputQuery.length > 0 && textLayer) {
+    const regex = new RegExp(`(${inputQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    textLayer.querySelectorAll('.sentence').forEach(span => {
+      const originalText = span.textContent;
+      if (regex.test(originalText)) {
+        const highlighted = originalText.replace(regex, '<span class="highlight-green">$1</span>');
+        span.innerHTML = highlighted;
+        exactCount += (originalText.match(regex) || []).length;
+      } else {
+        span.innerHTML = originalText;
+      }
+    });
+  }
+
+  counts.innerHTML = `🟡 Semantic Matches: <b>${semanticCount}</b><br>🟢 Exact Matches: <b>${exactCount}</b>`;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-buttons button').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tabDiv => tabDiv.classList.remove('active'));
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Btn').classList.add('active');
+}
+
+async function generateSummary() {
+  const language = document.getElementById('langSelect').value;
+  const format = document.getElementById('formatSelect').value;
+  const summaryBox = document.getElementById('summaryResult');
+  summaryBox.textContent = "⏳ Generating summary...";
+
+  try {
+    const res = await fetch('/api/summarize', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ language, format })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    summaryBox.textContent = data.summary || "⚠️ No summary returned.";
+  } catch (err) {
+    console.error(err);
+    summaryBox.textContent = "❌ Failed to generate summary.";
+  }
+}
+
+function copySummary() {
+  const text = document.getElementById('summaryResult').textContent;
+  navigator.clipboard.writeText(text);
+  alert("Summary copied to clipboard!");
+}
+
+function saveSummary() {
+  const text = document.getElementById('summaryResult').textContent;
+  const blob = new Blob([text], { type: "text/plain" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "summary.txt";
+  link.click();
+}
+
+loadPDFText();
+</script>
+
+</body>
+</html>

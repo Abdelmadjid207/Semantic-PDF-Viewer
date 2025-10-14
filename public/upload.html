@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload PDF</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    .progress-container { width: 80%; margin: 10px auto; background: #eee; border-radius: 10px; }
+    .progress-bar {
+      height: 10px; width: 0%; background: linear-gradient(90deg, #0b9822, #a6eb5b);
+      border-radius: 10px; transition: width 0.5s;
+    }
+    #tips {
+      margin: 30px auto;
+      font-size: 16px;
+      color: #333;
+      font-style: italic;
+      max-width: 600px;
+      line-height: 1.4;
+      min-height: 40px;
+    }
+  </style>
+</head>
+<body>
+  <h2>PDF semantic viewer</h2>
+
+  <div>
+    <div class="progress-container"><div id="modelProgress" class="progress-bar"></div></div>
+    <p id="modelStatus">Loading model...</p>
+  </div>
+
+  <form id="uploadForm" action="/api/sendpdf" method="POST" enctype="multipart/form-data">
+    <input type="file" name="pdfFile" accept="application/pdf" required>
+    <br><br>
+    <button id="uploadBtn" type="submit" onclick="showEmbeddingBar()">Upload & View</button>
+  </form>
+
+  <div id="embeddingbar" style="display: none;">
+    <div class="progress-container"><div id="embedProgress" class="progress-bar"></div></div>
+    <p id="embedStatus">Waiting...</p>
+  </div>
+
+  <!-- Tips/Features Section -->
+  <div id="tips"></div>
+
+  <script>
+    // Show embedding bar
+    function showEmbeddingBar() {
+        document.getElementById("embeddingbar").style.display = "block";
+    }
+    
+    async function checkStatus() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) throw new Error('No status');
+        const data = await res.json();
+
+        // Update model bar
+        const modelBar = document.getElementById('modelProgress');
+        const modelStatus = document.getElementById('modelStatus');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        if (data.model_loaded) {
+          modelBar.style.width = '100%';
+          modelStatus.textContent = ' Model Ready';
+          uploadBtn.disabled = false;
+          uploadBtn.style.cursor = "pointer";
+          uploadBtn.style.backgroundColor = "#2e7d32";
+        } else {
+          modelBar.style.width = Math.max(5, data.embedding_progress || 10) + '%';
+          modelStatus.textContent = 'Loading...';
+          uploadBtn.disabled = true;
+          uploadBtn.style.cursor = "default";
+          uploadBtn.style.backgroundColor = "grey"; 
+        }
+
+        // Update embedding bar
+        const embedBar = document.getElementById('embedProgress');
+        const embedStatus = document.getElementById('embedStatus');
+        embedBar.style.width = `${data.embedding_progress || 0}%`;
+        embedStatus.textContent = `Studying the document ... ${data.embedding_progress || 0}%`;
+
+      } catch (err) {
+        // keep silent; model might be still starting
+      }
+    }
+
+    setInterval(checkStatus, 1000);
+    checkStatus();
+
+    // -------------------------------
+    // Tips rotation every 5 seconds
+    // -------------------------------
+    const tips = [
+      "You can upload large PDFs and the model will analyze them efficiently.",
+      "Semantic search helps you find sentences based on meaning.",
+      "This viewer is multilingual so feel free to upload or search in non-English",
+      "You can summarize your PDFs in bullet points or concise paragraphs in a certain language.",
+      "Your uploaded PDFs stay local — no cloud storage needed.",
+      "Use keywords to search quickly through your document."
+    ];
+
+    let tipIndex = 0;
+    const tipsElement = document.getElementById('tips');
+
+    function showNextTip() {
+      tipsElement.textContent = tips[tipIndex];
+      tipIndex = (tipIndex + 1) % tips.length;
+    }
+
+    // Show the first tip immediately
+    showNextTip();
+
+    // Change tip every 5 seconds (5000 ms)
+    setInterval(showNextTip, 5000);
+  </script>
+  
+</body>
+</html>

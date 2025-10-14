@@ -1,0 +1,228 @@
+/* ---------- Global Reset ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  display: flex;
+  height: 100vh;
+  background: #f5f7fa;
+  color: #222;
+  overflow: hidden;
+}
+
+/* ---------- PDF Container ---------- */
+#pdf-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 60px;
+  background: linear-gradient(180deg, #f9fafb 0%, #eef1f4 100%);
+  scroll-behavior: smooth;
+}
+
+.page {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  padding: 20px 30px;
+  max-width: 900px;
+  margin: 20px auto;
+  line-height: 1.7;
+  font-size: 15.5px;
+  color: #333;
+}
+
+.text-layer {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* ---------- Highlight Styles ---------- */
+.highlight-yellow {
+  background-color: #fff200b0; /* modern yellow tint */
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+.highlight-green {
+  background-color: #9aff9a9f;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+.highlight-orange {
+  background-color: #ffb347c2;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 320px;
+  background: #ffffff;
+  border-left: 1px solid #e0e4e8;
+  box-shadow: -4px 0 10px rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 25px;
+  overflow-y: auto;
+}
+
+.sidebar .nav a {
+  color: #0078ff;
+  text-decoration: none;
+  font-weight: 500;
+  margin-bottom: 10px;
+  display: inline-block;
+  transition: color 0.2s;
+}
+.sidebar .nav a:hover {
+  color: #0056c8;
+}
+
+.sidebar input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+  transition: 0.2s ease;
+  margin-bottom: 12px;
+}
+.sidebar input:focus {
+  border-color: #0078ff;
+  box-shadow: 0 0 0 2px rgba(0,120,255,0.15);
+}
+
+.sidebar button {
+  background: #0078ff;
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: 0.2s;
+  margin-bottom: 15px;
+}
+.sidebar button:hover {
+  background: #0064d1;
+}
+
+#results {
+  flex-grow: 1;
+  overflow-y: auto;
+  margin-top: 5px;
+}
+
+#results a {
+  display: block;
+  color: #0078ff;
+  text-decoration: none;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: 0.15s;
+  font-size: 14px;
+  line-height: 1.4;
+  background: #f9fafc;
+  margin-bottom: 6px;
+}
+#results a:hover {
+  background: #eaf3ff;
+  color: #0056c8;
+}
+
+#counts {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #333;
+  border-top: 1px solid #dcdfe3;
+  padding-top: 12px;
+  text-align: center;
+  background: #f9fafc;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c4c9cf;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #aab1b8;
+}
+
+/* ---------- Tabs ---------- */
+.tab-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #dcdfe3;
+  margin-bottom: 15px;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 600;
+  color: #555;
+  background: #f0f2f5;
+  border-radius: 6px 6px 0 0;
+  transition: 0.2s;
+}
+
+.tab.active {
+  background: #0078ff;
+  color: white;
+}
+
+.tab:hover {
+  background: #e2e7ed;
+}
+
+.tab-content {
+  display: none;
+}
+.tab-content.active {
+  display: block;
+}
+
+/* ---------- Summarize Section ---------- */
+#summarizeTab h3 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+#langSelect {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  margin-bottom: 10px;
+}
+
+.format-options {
+  margin-bottom: 12px;
+}
+
+.summary-box {
+  background: #f9fafc;
+  border: 1px solid #dcdfe3;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  max-height: 250px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
